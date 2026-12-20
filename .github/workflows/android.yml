@@ -40,16 +40,16 @@ jobs:
 
       - name: Extract project
         run: |
-          ZIP_FILE="YunjianTrain-手机云端编译版.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP file not found: $ZIP_FILE"
-            ls -lah
+          ZIP_FILE=$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found"
             exit 1
           fi
+          echo "Found ZIP: $ZIP_FILE"
           mkdir -p YunjianTrain
           unzip -oq "$ZIP_FILE" -d YunjianTrain
-          echo "Project extracted successfully"
-          find YunjianTrain -maxdepth 3 -name gradlew -o -name build.gradle
+          echo "Extraction completed"
+          find YunjianTrain -maxdepth 3 -name build.gradle -o -name settings.gradle
 
       - name: Build APK
         run: |
@@ -63,5 +63,3 @@ jobs:
           path: YunjianTrain/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-
-
